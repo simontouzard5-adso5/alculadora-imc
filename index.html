@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de IMC — Bienestar &amp; Salud</title>
+<meta name="description" content="Calcula tu Índice de Masa Corporal y recibe recomendaciones profesionales personalizadas." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232E9E8F'/%3E%3Cpath d='M9 20c2-6 5-9 7-9s5 3 7 9' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   Tokens de diseño
+   ========================================================================== */
+:root{
+  --bg-top:#f2f9f6;
+  --bg-bottom:#e9f5f7;
+  --surface:#ffffff;
+  --surface-glass:rgba(255,255,255,0.72);
+  --border:#e1efe9;
+
+  --ink-900:#0f2a26;
+  --ink-700:#37554e;
+  --ink-500:#6b8d85;
+  --ink-300:#a9c4bc;
+
+  --primary:#1f8f80;
+  --primary-dark:#136859;
+  --primary-light:#dff3ee;
+  --mint:#7fd1c2;
+  --sky:#6fb3d9;
+
+  --cat-under:#4fa3e6;
+  --cat-ideal:#2fb37e;
+  --cat-over:#eea23a;
+  --cat-obesity:#e6685f;
+
+  --radius-sm:12px;
+  --radius-md:20px;
+  --radius-lg:28px;
+  --radius-full:999px;
+
+  --shadow-sm:0 2px 10px rgba(15,42,38,0.06);
+  --shadow-md:0 12px 32px rgba(15,42,38,0.10);
+  --shadow-lg:0 24px 60px rgba(15,42,38,0.14);
+
+  --font-display:'Poppins', sans-serif;
+  --font-body:'Inter', sans-serif;
+
+  --ease:cubic-bezier(.22,.9,.32,1);
+}
+
+*,*::before,*::after{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  color:var(--ink-900);
+  background:
+    radial-gradient(1100px 600px at 15% -10%, #eafaf3 0%, transparent 60%),
+    radial-gradient(900px 700px at 100% 0%, #e8f4fb 0%, transparent 55%),
+    linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+  min-height:100vh;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 60px;
+}
+h1,h2,h3,.font-display{font-family:var(--font-display);}
+img,svg{display:block;}
+button{font-family:inherit; cursor:pointer; border:none; background:none;}
+input{font-family:inherit;}
+.container{max-width:1100px; margin:0 auto; padding:0 24px;}
+
+/* ==========================================================================
+   Encabezado / Hero
+   ========================================================================== */
+.hero{
+  padding:56px 0 40px;
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:56px;
+  align-items:center;
+}
+.brand{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-weight:700; font-size:1.05rem;
+  color:var(--primary-dark);
+  margin-bottom:28px;
+}
+.brand .mark{
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg,var(--primary),var(--mint));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-sm);
+}
+.hero h1{
+  font-size:clamp(2.1rem, 4vw, 3rem);
+  font-weight:800;
+  line-height:1.12;
+  color:var(--ink-900);
+  letter-spacing:-0.01em;
+}
+.hero h1 span{color:var(--primary);}
+.hero p.lead{
+  margin-top:18px;
+  font-size:1.08rem;
+  color:var(--ink-700);
+  max-width:46ch;
+}
+.hero-badges{
+  display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;
+}
+.badge{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--border);
+  padding:8px 14px; border-radius:var(--radius-full);
+  font-size:0.85rem; font-weight:600; color:var(--ink-700);
+  box-shadow:var(--shadow-sm);
+}
+.badge svg{width:16px; height:16px; stroke:var(--primary);}
+
+.hero-visual{
+  position:relative;
+  display:flex; align-items:center; justify-content:center;
+}
+.hero-visual .ring{
+  width:min(320px, 80vw); aspect-ratio:1;
+  border-radius:50%;
+  background:conic-gradient(from -40deg, var(--cat-under) 0 20%, var(--cat-ideal) 20% 55%, var(--cat-over) 55% 78%, var(--cat-obesity) 78% 100%);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-lg);
+  animation:spin-slow 26s linear infinite;
+}
+@keyframes spin-slow{ to{ transform:rotate(360deg); } }
+.hero-visual .ring-inner{
+  width:74%; aspect-ratio:1; border-radius:50%;
+  background:var(--surface);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:inset 0 2px 12px rgba(0,0,0,0.05);
+  animation:spin-slow-rev 26s linear infinite;
+}
+@keyframes spin-slow-rev{ to{ transform:rotate(-360deg); } }
+.hero-visual .ring-inner strong{
+  font-family:var(--font-display); font-size:2.2rem; color:var(--primary-dark);
+}
+.hero-visual .ring-inner span{ font-size:0.78rem; color:var(--ink-500); font-weight:600; letter-spacing:0.04em; text-transform:uppercase; }
+
+/* ==========================================================================
+   Tarjeta del formulario
+   ========================================================================== */
+.card{
+  background:var(--surface-glass);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,0.6);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  padding:40px;
+}
+.card h2{
+  font-size:1.5rem; font-weight:700; color:var(--ink-900); margin-bottom:6px;
+}
+.card p.sub{ color:var(--ink-500); font-size:0.95rem; margin-bottom:28px; }
+
+.field{ margin-bottom:20px; }
+.field label{
+  display:flex; align-items:center; gap:8px;
+  font-size:0.88rem; font-weight:600; color:var(--ink-700);
+  margin-bottom:8px;
+}
+.field label svg{ width:16px; height:16px; stroke:var(--primary); }
+.field input{
+  width:100%;
+  padding:13px 16px;
+  border-radius:var(--radius-sm);
+  border:1.6px solid var(--border);
+  background:var(--surface);
+  font-size:1rem;
+  color:var(--ink-900);
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.field input:hover{ border-color:var(--mint); }
+.field input:focus{
+  outline:none; border-color:var(--primary);
+  box-shadow:0 0 0 4px var(--primary-light);
+}
+.field input.invalid{ border-color:var(--cat-obesity); }
+.field-error{
+  display:none; align-items:center; gap:6px;
+  font-size:0.82rem; color:var(--cat-obesity); margin-top:7px; font-weight:500;
+}
+.field-error.visible{ display:flex; }
+
+.row-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  font-weight:700; font-size:1rem;
+  padding:15px 24px;
+  border-radius:var(--radius-full);
+  transition:transform .18s var(--ease), box-shadow .25s var(--ease), opacity .2s;
+}
+.btn-primary{
+  width:100%;
+  color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  box-shadow:0 14px 30px rgba(31,143,128,0.32);
+  margin-top:8px;
+}
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 18px 36px rgba(31,143,128,0.4); }
+.btn-primary:active{ transform:translateY(0); }
+
+.btn-outline{
+  background:var(--surface);
+  color:var(--primary-dark);
+  border:1.6px solid var(--border);
+}
+.btn-outline:hover{ border-color:var(--primary); background:var(--primary-light); }
+
+.btn-ghost{ color:var(--ink-700); }
+.btn-ghost:hover{ color:var(--primary-dark); }
+
+.actions-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; }
+.actions-row .btn{ flex:1; min-width:150px; }
+
+/* ==========================================================================
+   Resultado
+   ========================================================================== */
+#resultSection{ margin-top:56px; display:none; }
+#resultSection.visible{ display:block; animation:rise .55s var(--ease) both; }
+@keyframes rise{
+  from{ opacity:0; transform:translateY(24px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+.result-card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.result-top{
+  padding:36px 40px 28px;
+  background:linear-gradient(135deg, var(--primary-light), #ffffff);
+}
+.result-greeting{ font-size:1rem; color:var(--ink-700); margin-bottom:4px; }
+.result-greeting strong{ color:var(--primary-dark); }
+.result-value-row{
+  display:flex; align-items:flex-end; gap:18px; margin-top:14px; flex-wrap:wrap;
+}
+.imc-number{ font-family:var(--font-display); font-weight:800; font-size:3.4rem; line-height:1; color:var(--ink-900); }
+.imc-number sup{ font-size:1.1rem; font-weight:600; color:var(--ink-500); }
+.category-pill{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:9px 18px; border-radius:var(--radius-full);
+  font-weight:700; font-size:0.92rem; color:#fff;
+  box-shadow:var(--shadow-sm);
+}
+.category-pill .dot{ width:8px; height:8px; border-radius:50%; background:#fff; opacity:0.9; }
+
+.gauge-wrap{ margin-top:26px; }
+.gauge-labels{ display:flex; justify-content:space-between; font-size:0.74rem; font-weight:600; color:var(--ink-500); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.03em; }
+.gauge{
+  position:relative; height:14px; border-radius:var(--radius-full);
+  background:linear-gradient(90deg, var(--cat-under) 0% 22%, var(--cat-ideal) 22% 52%, var(--cat-over) 52% 76%, var(--cat-obesity) 76% 100%);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.15);
+}
+.gauge-marker{
+  position:absolute; top:-7px;
+  width:26px; height:26px; border-radius:50%;
+  background:#fff; border:4px solid var(--ink-900);
+  box-shadow:0 4px 10px rgba(0,0,0,0.25);
+  transform:translateX(-50%);
+  transition:left 1.1s var(--ease);
+  left:0%;
+}
+
+.stat-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--border);
+}
+.stat{
+  background:var(--surface); padding:22px 20px; text-align:center;
+}
+.stat span{ display:block; }
+.stat .stat-label{ font-size:0.76rem; color:var(--ink-500); font-weight:600; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; }
+.stat .stat-value{ font-family:var(--font-display); font-size:1.25rem; font-weight:700; color:var(--ink-900); }
+
+.result-body{ padding:36px 40px 40px; }
+.result-message{
+  font-size:1.02rem; color:var(--ink-700); line-height:1.7;
+  padding:20px 22px; border-radius:var(--radius-md);
+  background:var(--primary-light); border-left:4px solid var(--primary);
+  margin-bottom:32px;
+}
+
+.reco-title{ font-size:1.15rem; font-weight:700; color:var(--ink-900); margin-bottom:16px; display:flex; align-items:center; gap:8px;}
+.reco-title svg{ width:20px; height:20px; stroke:var(--primary); }
+.reco-list{ display:grid; gap:12px; margin-bottom:32px; }
+.reco-item{
+  display:flex; gap:14px; align-items:flex-start;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:16px 18px;
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.reco-item:hover{ transform:translateX(4px); box-shadow:var(--shadow-sm); }
+.reco-icon{
+  flex-shrink:0; width:38px; height:38px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--primary-light);
+}
+.reco-icon svg{ width:19px; height:19px; stroke:var(--primary-dark); }
+.reco-item p{ font-size:0.95rem; color:var(--ink-700); }
+
+.disclaimer{
+  display:flex; gap:14px; align-items:flex-start;
+  background:#fff8ec; border:1px solid #f4e2b8;
+  border-radius:var(--radius-md); padding:18px 20px;
+  font-size:0.87rem; color:#7a5a10; line-height:1.6;
+}
+.disclaimer svg{ width:22px; height:22px; stroke:#b8860b; flex-shrink:0; margin-top:1px;}
+.disclaimer strong{ display:block; margin-bottom:2px; color:#5c4308; }
+
+.result-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:32px; }
+.result-actions .btn{ flex:1; min-width:170px; }
+
+.pdf-hint{
+  font-size:0.78rem; color:var(--ink-500); margin-top:10px; text-align:center;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+footer{
+  text-align:center; margin-top:70px; padding-top:26px;
+  border-top:1px solid var(--border);
+  font-size:0.85rem; color:var(--ink-500);
+}
+footer strong{ color:var(--primary-dark); }
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px);
+  background:var(--ink-900); color:#fff; padding:13px 22px; border-radius:var(--radius-full);
+  font-size:0.9rem; font-weight:600; box-shadow:var(--shadow-lg);
+  opacity:0; pointer-events:none; transition:all .3s var(--ease); z-index:50;
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 900px){
+  .hero{ grid-template-columns:1fr; gap:36px; padding-top:36px; }
+  .hero-visual{ order:-1; }
+  .hero-visual .ring{ width:220px; }
+  .card{ padding:28px; }
+  .stat-grid{ grid-template-columns:repeat(2,1fr); }
+  .result-top, .result-body{ padding:28px 24px; }
+}
+@media (max-width: 520px){
+  .row-2{ grid-template-columns:1fr; }
+  .imc-number{ font-size:2.6rem; }
+  .actions-row .btn, .result-actions .btn{ min-width:100%; }
+}
+
+@media print{
+  body{ background:#fff; padding:0; }
+  .hero, .card, footer, .actions-row, .result-actions, .toast, .brand{ display:none !important; }
+  #resultSection{ display:block !important; margin:0; }
+  .result-card{ box-shadow:none; border:1px solid #ccc; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============================= HERO ============================= -->
+  <header class="hero">
+    <div>
+      <div class="brand">
+        <span class="mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.2 1 3.5 2 0.3-1 1.5-2 3.5-2C17 5 19.5 8.5 17.5 12.5 15 16.65 12 21 12 21z"/></svg>
+        </span>
+        Vitalidad&nbsp;IMC
+      </div>
+      <h1>Conoce tu <span>Índice de Masa Corporal</span> en segundos</h1>
+      <p class="lead">Una calculadora clara y profesional que además te entrega recomendaciones reales, pensadas por especialistas en nutrición, para cuidar tu bienestar a largo plazo.</p>
+      <div class="hero-badges">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          Resultado inmediato
+        </span>
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+          100% privado
+        </span>
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.2 1 3.5 2 0.3-1 1.5-2 3.5-2C17 5 19.5 8.5 17.5 12.5 15 16.65 12 21 12 21z"/></svg>
+          Enfoque saludable
+        </span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="ring">
+        <div class="ring-inner">
+          <strong>IMC</strong>
+          <span>Calculadora</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ FORMULARIO ============================ -->
+  <section class="card" id="formCard">
+    <h2>Ingresa tus datos</h2>
+    <p class="sub">Todos los campos son obligatorios. Tus datos no se almacenan ni se comparten.</p>
+
+    <form id="imcForm" novalidate>
+      <div class="field">
+        <label for="fullName">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Nombre completo
+        </label>
+        <input type="text" id="fullName" placeholder="Ej. Simón Touzard" autocomplete="name" />
+        <div class="field-error" id="err-fullName"></div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="age">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Edad (años)
+          </label>
+          <input type="number" id="age" placeholder="Ej. 28" min="0" />
+          <div class="field-error" id="err-age"></div>
+        </div>
+        <div class="field">
+          <label for="height">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/></svg>
+            Estatura (cm)
+          </label>
+          <input type="number" id="height" placeholder="Ej. 170" min="0" />
+          <div class="field-error" id="err-height"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weight">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/></svg>
+          Peso (kg)
+        </label>
+        <input type="number" id="weight" placeholder="Ej. 68" min="0" step="0.1" />
+        <div class="field-error" id="err-weight"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Calcular mi IMC
+      </button>
+    </form>
+  </section>
+
+  <!-- ============================= RESULTADO ============================= -->
+  <section id="resultSection">
+    <div class="result-card">
+      <div class="result-top">
+        <p class="result-greeting">Resultado para <strong id="resName">—</strong></p>
+
+        <div class="result-value-row">
+          <div class="imc-number" id="imcValue">0.0<sup>kg/m²</sup></div>
+          <span class="category-pill" id="categoryPill"><span class="dot"></span><span id="categoryText">—</span></span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-labels">
+            <span>Bajo peso</span><span>Ideal</span><span>Sobrepeso</span><span>Obesidad</span>
+          </div>
+          <div class="gauge">
+            <div class="gauge-marker" id="gaugeMarker"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">Edad</span><span class="stat-value" id="statAge">—</span></div>
+        <div class="stat"><span class="stat-label">Peso</span><span class="stat-value" id="statWeight">—</span></div>
+        <div class="stat"><span class="stat-label">Estatura</span><span class="stat-value" id="statHeight">—</span></div>
+        <div class="stat"><span class="stat-label">Categoría</span><span class="stat-value" id="statCategory">—</span></div>
+      </div>
+
+      <div class="result-body">
+        <p class="result-message" id="resultMessage"></p>
+
+        <h3 class="reco-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6"/></svg>
+          Recomendaciones para ti
+        </h3>
+        <div class="reco-list" id="recoList"></div>
+
+        <div class="disclaimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <div>
+            <strong>Importante</strong>
+            Esta calculadora proporciona una estimación basada en el Índice de Masa Corporal (IMC) y no reemplaza la valoración realizada por un médico o nutricionista. Si tienes dudas sobre tu estado de salud, consulta con un profesional.
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btnRecalculate">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2.6 6.4"/><path d="M3 21v-6h6"/></svg>
+            Calcular nuevamente
+          </button>
+          <button class="btn btn-outline" id="btnPrint">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+            Imprimir resultado
+          </button>
+          <button class="btn btn-outline" id="btnPdf">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            Descargar en PDF
+          </button>
+        </div>
+        <p class="pdf-hint">Al descargar, elige "Guardar como PDF" en el destino de la ventana de impresión.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Desarrollado por <strong>Simón Touzard Restrepo</strong> · v1
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------ //
+  // Configuración de categorías
+  // ------------------------------------------------------------------ //
+  const CATEGORIES = {
+    under: {
+      label: "Bajo peso",
+      color: "#4fa3e6",
+      range: [0, 18.49],
+      greetingKey: "under",
+    },
+    ideal: {
+      label: "Peso ideal",
+      color: "#2fb37e",
+      range: [18.5, 24.99],
+      greetingKey: "ideal",
+    },
+    over: {
+      label: "Sobrepeso",
+      color: "#eea23a",
+      range: [25, 29.99],
+      greetingKey: "over",
+    },
+    obesity: {
+      label: "Obesidad",
+      color: "#e6685f",
+      range: [30, Infinity],
+      greetingKey: "obesity",
+    },
+  };
+
+  const MESSAGES = {
+    under: (name) =>
+      `¡${name}! Según los datos registrados, tu Índice de Masa Corporal indica que actualmente te encuentras por debajo del peso recomendado para tu estatura. Alcanzar un peso saludable puede ayudarte a fortalecer tu sistema inmunológico, mejorar tus niveles de energía y favorecer tu bienestar general.`,
+    ideal: (name) =>
+      `¡${name}, te felicito! Tu Índice de Masa Corporal se encuentra dentro del rango considerado saludable. Esto refleja un buen equilibrio entre tu peso y estatura. Mantener estos hábitos contribuirá a preservar tu salud a largo plazo.`,
+    over: (name) =>
+      `¡${name}! Tu Índice de Masa Corporal indica que presentas sobrepeso. Realizar pequeños cambios sostenibles en tus hábitos diarios puede ayudarte a mejorar tu salud cardiovascular, aumentar tu energía y reducir riesgos futuros.`,
+    obesity: (name) =>
+      `¡${name}! Tu Índice de Masa Corporal se encuentra dentro del rango de obesidad. Este resultado representa una oportunidad para comenzar un proceso de mejora de tu salud mediante hábitos saludables y, de ser posible, con acompañamiento profesional.`,
+  };
+
+  const ICONS = {
+    protein: `<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6"/>`,
+    meals: `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
+    fat: `<path d="M12 2c4 4 7 8 7 12a7 7 0 1 1-14 0c0-4 3-8 7-12z"/>`,
+    strength: `<path d="M6.5 6.5l11 11M4 10l2-2 2 2-2 2-2-2zM16 20l2-2 2 2-2 2-2-2zM18 4l2 2-2 2-2-2 2-2zM4 18l2 2 2-2-2-2-2 2z"/>`,
+    doctor: `<path d="M9 2v4M15 2v4"/><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M9 13a3 3 0 0 0 6 0"/>`,
+    veggies: `<path d="M12 22s8-4 8-11a8 8 0 1 0-16 0c0 7 8 11 8 11z"/><path d="M12 11V6"/>`,
+    walk: `<circle cx="13" cy="4" r="2"/><path d="M15 22l-2-6-3 2-2 6M9 14l2-5 4 1 3 4"/>`,
+    water: `<path d="M12 2s7 8 7 13a7 7 0 1 1-14 0c0-5 7-13 7-13z"/>`,
+    portion: `<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/>`,
+    goal: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>`,
+    sleep: `<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>`,
+    track: `<path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 5-8"/>`,
+    processed: `<path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="9"/>`,
+  };
+
+  const RECOMMENDATIONS = {
+    under: [
+      ["protein", "Incrementa tu consumo de proteínas de alta calidad como pollo, pescado, huevos y legumbres."],
+      ["meals", "Consume cinco o seis comidas balanceadas al día en lugar de pocas comidas abundantes."],
+      ["fat", "Incorpora grasas saludables como aguacate, frutos secos y aceite de oliva."],
+      ["strength", "Realiza ejercicios de fuerza para favorecer el aumento de masa muscular."],
+      ["doctor", "Consulta periódicamente con un profesional de nutrición para diseñar un plan alimenticio personalizado."],
+    ],
+    ideal: [
+      ["veggies", "Mantén una alimentación variada y equilibrada."],
+      ["walk", "Continúa realizando actividad física al menos 150 minutos por semana."],
+      ["water", "Consume suficiente agua diariamente."],
+      ["protein", "Prioriza frutas, verduras y alimentos frescos."],
+      ["doctor", "Realiza controles médicos preventivos cada año."],
+    ],
+    over: [
+      ["water", "Reduce gradualmente el consumo de bebidas azucaradas."],
+      ["veggies", "Incrementa el consumo de verduras y fibra."],
+      ["walk", "Camina al menos 30 minutos diarios."],
+      ["portion", "Controla el tamaño de las porciones."],
+      ["goal", "Establece metas de pérdida de peso realistas y sostenibles."],
+    ],
+    obesity: [
+      ["doctor", "Busca acompañamiento de un nutricionista para diseñar un plan individualizado."],
+      ["processed", "Evita alimentos ultraprocesados y bebidas azucaradas."],
+      ["walk", "Incrementa la actividad física de manera progresiva según tu condición."],
+      ["sleep", "Duerme entre siete y nueve horas diarias."],
+      ["track", "Realiza seguimiento periódico de tu peso y evolución."],
+    ],
+  };
+
+  // ------------------------------------------------------------------ //
+  // Referencias DOM
+  // ------------------------------------------------------------------ //
+  const form = document.getElementById("imcForm");
+  const fields = {
+    fullName: document.getElementById("fullName"),
+    age: document.getElementById("age"),
+    height: document.getElementById("height"),
+    weight: document.getElementById("weight"),
+  };
+  const formCard = document.getElementById("formCard");
+  const resultSection = document.getElementById("resultSection");
+  const toastEl = document.getElementById("toast");
+
+  // ------------------------------------------------------------------ //
+  // Utilidades
+  // ------------------------------------------------------------------ //
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  function setFieldError(input, message) {
+    const errorEl = document.getElementById("err-" + input.id);
+    input.classList.toggle("invalid", Boolean(message));
+    if (errorEl) {
+      errorEl.textContent = message || "";
+      errorEl.classList.toggle("visible", Boolean(message));
+    }
+  }
+
+  function clearErrors() {
+    Object.values(fields).forEach((input) => setFieldError(input, ""));
+  }
+
+  function escapeHTML(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function getCategoryKey(imc) {
+    return Object.keys(CATEGORIES).find(
+      (key) => imc >= CATEGORIES[key].range[0] && imc <= CATEGORIES[key].range[1]
+    );
+  }
+
+  /** Convierte el IMC (rango visual 12–42) a un porcentaje 0–100 para el marcador. */
+  function imcToGaugePercent(imc) {
+    const min = 12, max = 42;
+    const clamped = Math.min(Math.max(imc, min), max);
+    return ((clamped - min) / (max - min)) * 100;
+  }
+
+  // ------------------------------------------------------------------ //
+  // Validación
+  // ------------------------------------------------------------------ //
+  function validate() {
+    clearErrors();
+    let valid = true;
+    const name = fields.fullName.value.trim();
+    const age = Number(fields.age.value);
+    const height = Number(fields.height.value);
+    const weight = Number(fields.weight.value);
+
+    if (!name) {
+      setFieldError(fields.fullName, "Por favor ingresa tu nombre completo.");
+      valid = false;
+    }
+
+    if (!fields.age.value || isNaN(age)) {
+      setFieldError(fields.age, "Ingresa tu edad.");
+      valid = false;
+    } else if (age < 0) {
+      setFieldError(fields.age, "La edad no puede ser un valor negativo.");
+      valid = false;
+    } else if (age < 5) {
+      setFieldError(fields.age, "Esta calculadora es para personas de 5 años o más.");
+      valid = false;
+    }
+
+    if (!fields.height.value || isNaN(height)) {
+      setFieldError(fields.height, "Ingresa tu estatura.");
+      valid = false;
+    } else if (height <= 0) {
+      setFieldError(fields.height, "La estatura debe ser mayor a cero.");
+      valid = false;
+    }
+
+    if (!fields.weight.value || isNaN(weight)) {
+      setFieldError(fields.weight, "Ingresa tu peso.");
+      valid = false;
+    } else if (weight <= 0) {
+      setFieldError(fields.weight, "El peso debe ser mayor a cero.");
+      valid = false;
+    }
+
+    return valid ? { name, age, height, weight } : null;
+  }
+
+  // ------------------------------------------------------------------ //
+  // Render del resultado
+  // ------------------------------------------------------------------ //
+  function renderResult(data) {
+    const heightMeters = data.height / 100;
+    const imc = data.weight / (heightMeters * heightMeters);
+    const imcRounded = imc.toFixed(2);
+    const categoryKey = getCategoryKey(imc);
+    const category = CATEGORIES[categoryKey];
+
+    document.getElementById("resName").textContent = data.name;
+    document.getElementById("imcValue").innerHTML = `${imcRounded}<sup>kg/m²</sup>`;
+
+    const pill = document.getElementById("categoryPill");
+    pill.style.background = category.color;
+    document.getElementById("categoryText").textContent = category.label;
+
+    document.getElementById("statAge").textContent = `${data.age} años`;
+    document.getElementById("statWeight").textContent = `${data.weight} kg`;
+    document.getElementById("statHeight").textContent = `${data.height} cm`;
+    document.getElementById("statCategory").textContent = category.label;
+
+    document.getElementById("resultMessage").textContent = MESSAGES[category.greetingKey](data.name);
+
+    const recoList = document.getElementById("recoList");
+    recoList.innerHTML = RECOMMENDATIONS[category.greetingKey]
+      .map(
+        ([iconKey, text]) => `
+        <div class="reco-item">
+          <div class="reco-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[iconKey]}</svg>
+          </div>
+          <p>${escapeHTML(text)}</p>
+        </div>`
+      )
+      .join("");
+
+    resultSection.classList.remove("visible");
+    // Se fuerza un reflow para poder reiniciar la animación cada vez que se calcula.
+    void resultSection.offsetWidth;
+    resultSection.classList.add("visible");
+
+    // El marcador se anima desde 0 hasta su posición real tras un pequeño retraso.
+    const marker = document.getElementById("gaugeMarker");
+    marker.style.left = "0%";
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        marker.style.left = imcToGaugePercent(imc) + "%";
+      }, 60);
+    });
+
+    resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ------------------------------------------------------------------ //
+  // Eventos
+  // ------------------------------------------------------------------ //
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = validate();
+    if (!data) {
+      showToast("Revisa los campos marcados en rojo.");
+      return;
+    }
+    renderResult(data);
+  });
+
+  document.getElementById("btnRecalculate").addEventListener("click", () => {
+    resultSection.classList.remove("visible");
+    form.reset();
+    clearErrors();
+    formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+  document.getElementById("btnPdf").addEventListener("click", () => {
+    showToast('Elige "Guardar como PDF" en el diálogo de impresión.');
+    setTimeout(() => window.print(), 400);
+  });
+})();
+</script>
+</body>
+</html>
